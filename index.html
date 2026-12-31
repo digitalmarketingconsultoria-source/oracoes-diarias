@@ -364,7 +364,7 @@ function key(t){if(!window.LITCAL)return null;var L=LITCAL.dia(t),c=cyc(t),k=nul
  if(t.getDay()===0){var m=L.titulo.match(/^([IVXL]+) Domingo d[oa] (Tempo Comum|Advento|Quaresma|Páscoa)/);if(m){var pre={'Tempo Comum':'to','Advento':'adv','Quaresma':'qua','Páscoa':'pas'}[m[2]];k=pre+'-'+p2(ar(m[1]))+'-'+c}}
  return k&&has(k)?k:null}
 function hoje(){try{if(typeof litDay==='function')return litDay()}catch(x){}var t=new Date();t.setHours(12,0,0,0);return t}
-var t=hoje(),k=key(t),box=d.getElementById('ld-hoje');if(!box||!window.LITCAL)return;
+window.LD_KEY=key;var t=hoje(),k=key(t),box=d.getElementById('ld-hoje');if(!box||!window.LITCAL)return;
 var L=LITCAL.dia(t),h='<p class="rb">'+L.dataTxt+'</p><p class="ld-t">'+(L.cel&&!L.cel.only?L.cel.n:L.titulo)+'</p>';
 if(k){h+='<a class="ld-bt" href="#ld-'+k+'">Leituras de hoje</a>';window.LD_HOJE='ld-'+k}
 else{var nx=null,nd=null;for(var i=1;i<=40&&!nx;i++){var u=new Date(t);u.setDate(u.getDate()+i);var kk=key(u);if(kk){nx=kk;nd=u}}
@@ -2635,7 +2635,16 @@ html.reading #rd{display:block}
 .rpage{position:absolute;inset:0;overflow:hidden;background:var(--bg);contain:strict}
 #rclock{position:fixed;top:10px;right:12px;z-index:60;display:none;padding:4px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--gold);color:var(--ink);font:700 15px/1.25 system-ui,sans-serif;letter-spacing:.02em;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 html.isfs #rclock{display:block}
-html:has(#rd.menu) #rclock,html:has(#rd.toc) #rclock,html:has(#rside.open) #rclock,html:has(#rcapa.open) #rclock{display:none}
+html:has(#rd.menu) #rclock,html:has(#rd.toc) #rclock,html:has(#rside.open) #rclock,html:has(#rcapa.open) #rclock,html:has(#rcal.open) #rclock{display:none}
+.sd-cal{margin:8px 12px 2px;border:1px solid var(--gold);border-radius:10px;text-align:center;font-weight:700;color:var(--gold2)}:root[data-theme="light"] .sd-cal{color:#7a4f00}
+#rcal{position:fixed;inset:0;z-index:88;display:none;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,sans-serif;touch-action:pan-y}#rcal.open{display:block}
+.cl-hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--panel);border-bottom:1px solid var(--gold)}.cl-hd b{flex:1;text-align:center;font:700 19px/1.2 Literata,Georgia,serif;color:var(--ink)}
+.cl-nv,.cl-x{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1px solid var(--gold);background:var(--panel);color:var(--ink);font:700 20px/1 system-ui,sans-serif;cursor:pointer}.cl-nv{background:var(--gold);color:var(--btnink)}.cl-nv:disabled{opacity:.3;cursor:default}
+.cl-ls{max-width:640px;margin:0 auto;padding:6px 10px 10px}.cl-d{display:flex;gap:12px;align-items:flex-start;padding:10px 8px;border-bottom:1px solid var(--line)}.cl-hj{background:rgba(212,166,42,.14);border:1px solid var(--gold);border-radius:12px}
+.cl-n{width:40px;flex:0 0 40px;text-align:center}.cl-n b{display:block;font:700 20px/1.1 system-ui,sans-serif}.cl-n span{font:12px/1.2 system-ui,sans-serif;color:var(--mut);text-transform:uppercase}.cl-dom .cl-n b{color:var(--gold2)}:root[data-theme="light"] .cl-dom .cl-n b{color:#7a4f00}
+.cl-c{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--line);flex:0 0 14px;margin-top:5px}.cl-t{flex:1}.cl-t p{margin:0;font:600 15.5px/1.35 Literata,Georgia,serif}.cl-t small{display:block;font:13px/1.4 system-ui,sans-serif;color:var(--mut);margin-top:2px}.cl-t .cl-o{font-style:italic}
+.cl-l{display:inline-block;margin-top:6px;color:var(--gold2);font:700 13.5px/1.2 system-ui,sans-serif;cursor:pointer;text-decoration:none;border:1px solid var(--gold);border-radius:999px;padding:5px 12px}:root[data-theme="light"] .cl-l{color:#7a4f00}
+.cl-leg{max-width:640px;margin:8px auto 30px;padding:0 18px;font:13px/1.8 system-ui,sans-serif;color:var(--mut)}.cl-leg .cl-c{margin:0 4px 0 10px;vertical-align:-2px}
 .rflow{position:absolute;column-fill:auto;will-change:transform}
 .rflow section.cat{padding-top:0}
 .rflow section.cat>h2{break-before:column;font-size:1.5em}
@@ -2749,7 +2758,7 @@ function litDay(){var n=new Date();if(n.getHours()<4)n.setDate(n.getDate()-1);re
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function sideHtml(){var h='<div class="sd-hd"><b>Orações diárias</b><button class="sd-x" data-sd="close" aria-label="Fechar menu">&#10005;</button></div>';
  var L=window.LITCAL?LITCAL.dia(litDay()):null;
- if(L){var c=LITCAL.cor(L.cor);h+='<div class="sd-day"><p class="sd-date">'+L.dataTxt+'</p><p class="sd-tit">'+esc(L.cel&&!L.cel.only?L.cel.n:L.titulo)+'</p>'+(L.cel?'<p class="sd-gr">'+LITCAL.grau(L.cel.g)+(L.cel.only?'':' · '+esc(L.titulo))+'</p>':'')+'<p class="sd-tp"><i style="background:'+c[1]+'"></i>'+L.tempo+' · '+L.semana+(window.LH_SALT?' · saltério, semana '+window.LH_SALT:'')+'</p>'+L.outras.map(function(o){return '<p class="sd-ou">'+esc(o)+'</p>'}).join('')+'</div>'}
+ if(L){var c=LITCAL.cor(L.cor);h+='<div class="sd-day"><p class="sd-date">'+L.dataTxt+'</p><p class="sd-tit">'+esc(L.cel&&!L.cel.only?L.cel.n:L.titulo)+'</p>'+(L.cel?'<p class="sd-gr">'+LITCAL.grau(L.cel.g)+(L.cel.only?'':' · '+esc(L.titulo))+'</p>':'')+'<p class="sd-tp"><i style="background:'+c[1]+'"></i>'+L.tempo+' · '+L.semana+(window.LH_SALT?' · saltério, semana '+window.LH_SALT:'')+'</p>'+L.outras.map(function(o){return '<p class="sd-ou">'+esc(o)+'</p>'}).join('')+'</div>';h+='<a class="sd-i sd-cal" data-sd="cal">Calendário litúrgico &#8250;</a>'}
  if(window.LD_HOJE&&d.getElementById(window.LD_HOJE)){h+='<p class="sd-cap">Liturgia diária</p><a class="sd-i sd-now" data-id="'+window.LD_HOJE+'">'+(window.LD_PROX?'Leituras do próximo domingo':'Leituras da Missa de hoje')+'</a>'}
  var hrs=[].slice.call(d.querySelectorAll('#lh-hoje-btns a')).slice(0,5);
  h+='<p class="sd-cap">Liturgia das Horas de hoje</p>';
@@ -2771,12 +2780,25 @@ function goId(id){closeSide();if(root.classList.contains('reading')){var t=F.que
 function buildSide(){var s=el('div');s.id='rside';s.innerHTML='<div class="sd-bg" data-sd="close"></div><aside class="sd-pan" aria-label="Menu"></aside>';body.appendChild(s);
  s.addEventListener('click',function(e){var a=e.target.closest('[data-id],[data-sd]');if(!a)return;e.preventDefault();var k=a.dataset.sd;
   if(a.dataset.id){goId(a.dataset.id);return}
-  if(k==='close')closeSide();else if(k==='capa'){closeSide();openCapa()}
+  if(k==='close')closeSide();else if(k==='capa'){closeSide();openCapa()}else if(k==='cal'){closeSide();openCal()}
   else if(k==='toc'){closeSide();if(!root.classList.contains('reading')){enterReading();setTimeout(openToc,450)}else openToc()}
   else if(k==='mode'){closeSide();root.classList.contains('reading')?exitReading():enterReading()}
   else if(k==='fs'){closeSide();fullscreen()}
   else if(k==='dark'||k==='light'){closeSide();if(root.classList.contains('reading')){var b=R.querySelector('#rtop [data-t="'+k+'"]');if(b)b.click()}else{var o=d.querySelector('.bar [data-theme-btn="'+k+'"]');if(o)o.click()}}});
  d.addEventListener('keydown',function(e){if(e.key==='Escape'&&s.classList.contains('open'))closeSide()},true)}
+/* calendário litúrgico */
+var CALM=0,CMES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],CDS=['dom','seg','ter','qua','qui','sex','sáb'];
+function calHtml(){var n=new Date(),b=new Date(n.getFullYear(),n.getMonth()+CALM,1),y=b.getFullYear(),m=b.getMonth(),hj=litDay(),dim=new Date(y,m+1,0).getDate();
+ var h='<div class="cl-hd"><button class="cl-nv" data-cl="prev"'+(CALM<=0?' disabled':'')+' aria-label="Mês anterior">&#8249;</button><b>'+CMES[m].charAt(0).toUpperCase()+CMES[m].slice(1)+' de '+y+'</b><button class="cl-nv" data-cl="next"'+(CALM>=12?' disabled':'')+' aria-label="Próximo mês">&#8250;</button><button class="cl-x" data-cl="close" aria-label="Fechar">&#10005;</button></div><div class="cl-ls">';
+ for(var dd=1;dd<=dim;dd++){var t=new Date(y,m,dd,12),L=LITCAL.dia(t),c=LITCAL.cor(L.cor),nm=L.cel&&!L.cel.only?L.cel.n:L.titulo,sub=L.cel?LITCAL.grau(L.cel.g)+(L.cel.only?'':' · '+L.titulo):L.semana,k=null;try{k=window.LD_KEY?window.LD_KEY(t):null}catch(x){}
+  var today=y===hj.getFullYear()&&m===hj.getMonth()&&dd===hj.getDate();
+  h+='<div class="cl-d'+(today?' cl-hj':'')+(t.getDay()===0?' cl-dom':'')+'"><div class="cl-n"><b>'+dd+'</b><span>'+(today?'hoje':CDS[t.getDay()])+'</span></div><i class="cl-c" style="background:'+c[1]+'" title="'+c[0]+'"></i><div class="cl-t"><p>'+esc(nm)+'</p><small>'+esc(sub)+'</small>'+(L.outras.length?'<small class="cl-o">'+L.outras.map(esc).join(' · ')+'</small>':'')+(k&&d.getElementById('ld-'+k)?'<a class="cl-l" data-id="ld-'+k+'">Leituras da Missa &#8250;</a>':'')+'</div></div>'}
+ h+='</div><p class="cl-leg">Cor litúrgica:'+['g','v','w','r','p'].map(function(x){var c=LITCAL.cor(x);return '<i class="cl-c" style="background:'+c[1]+'"></i>'+c[0]}).join('')+'</p>';return h}
+function openCal(){if(!window.LITCAL)return;var c=d.getElementById('rcal');if(!c){c=el('div');c.id='rcal';c.setAttribute('role','dialog');c.setAttribute('aria-label','Calendário litúrgico');body.appendChild(c);
+ c.addEventListener('click',function(e){var a=e.target.closest('[data-cl],[data-id]');if(!a||a.disabled)return;e.preventDefault();if(a.dataset.id){c.classList.remove('open');goId(a.dataset.id);return}
+  var k=a.dataset.cl;if(k==='close'){c.classList.remove('open');return}CALM=Math.max(0,Math.min(12,CALM+(k==='next'?1:-1)));c.innerHTML=calHtml();c.scrollTop=0});
+ d.addEventListener('keydown',function(e){if(e.key==='Escape'&&c.classList.contains('open'))c.classList.remove('open')},true)}
+ CALM=0;c.innerHTML=calHtml();c.classList.add('open');var hj=c.querySelector('.cl-hj');c.scrollTop=hj?Math.max(0,hj.offsetTop-70):0}
 /* capa de abertura */
 function buildCapa(){var c=el('div');c.id='rcapa';body.appendChild(c);
  c.addEventListener('click',function(e){var a=e.target.closest('[data-cid],[data-ck]');if(!a)return;e.preventDefault();c.classList.remove('open');try{sessionStorage.setItem('capa','1')}catch(x){}
