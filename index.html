@@ -143,6 +143,7 @@ nav.toc a:hover{border-color:var(--gold)}
 <div class="wrap">
 <div class="now" id="now"><p id="nowText">Orações para agora.</p></div>
 <nav class="toc" aria-label="Seções">
+<a href="#oracoes-do-dia">Orações do dia</a>
 <a href="#basicas">Orações básicas</a>
 <a href="#trindade">Santíssima Trindade</a>
 <a href="#liturgia-diaria">Liturgia diária</a>
@@ -194,6 +195,12 @@ ol.mys li{margin:2px 0}
 .top{display:inline-block;margin-top:6px;font:600 13px/1 system-ui,sans-serif;color:var(--mut)}
 </style>
 <main class="wrap">
+
+<section class="cat" id="oracoes-do-dia">
+<h2>Orações do dia</h2>
+<p class="intro">A sequência de orações para rezar todos os dias. As orações desta parte estão sendo preparadas.</p>
+<a class="top" href="#oracoes-do-dia">↑ Início da seção</a>
+</section>
 
 <section class="cat" id="basicas">
 <h2>Orações básicas</h2>
@@ -2625,7 +2632,10 @@ window.LH_ALVO=alvo(hora);
 #rd{position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);overflow:hidden;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
 html.reading,html.reading body{overflow:hidden;height:100%}
 html.reading #rd{display:block}
-.rpage{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+.rpage{position:absolute;inset:0;overflow:hidden;background:var(--bg);contain:strict}
+#rclock{position:fixed;top:10px;right:12px;z-index:60;display:none;padding:4px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--gold);color:var(--ink);font:700 15px/1.25 system-ui,sans-serif;letter-spacing:.02em;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+html.isfs #rclock{display:block}
+html:has(#rd.menu) #rclock,html:has(#rd.toc) #rclock,html:has(#rside.open) #rclock,html:has(#rcapa.open) #rclock{display:none}
 .rflow{position:absolute;column-fill:auto;will-change:transform}
 .rflow section.cat{padding-top:0}
 .rflow section.cat>h2{break-before:column;font-size:1.5em}
@@ -2780,14 +2790,14 @@ function openCapa(){var c=d.getElementById('rcapa');if(!c)return;var L=window.LI
  '<h1 class="cp-t">Orações diárias</h1><p class="cp-s">Orações, Liturgia das Horas e Santa Missa · português e latim</p>';
  if(L){var cor=LITCAL.cor(L.cor);h+='<div class="cp-day"><p class="cp-date">'+L.dataTxt+'</p><p class="cp-tit">'+esc(L.cel&&!L.cel.only?L.cel.n:L.titulo)+'</p>'+(L.cel?'<p class="cp-gr">'+LITCAL.grau(L.cel.g)+(L.cel.only?'':' · '+esc(L.titulo))+'</p>':'')+'<p class="cp-tp"><i style="background:'+cor[1]+'"></i>'+L.tempo+' · '+L.semana+'</p></div>'}
  var now=d.querySelector('#lh-hoje-btns a.agora'),nid=now?now.getAttribute('href').slice(1):'liturgia-horas',nt=now?now.textContent.replace(' (agora)',''):'Liturgia das Horas';
- h+='<div class="cp-bt"><a class="cp-b cp-g" data-cid="'+nid+'">Rezar agora: '+esc(nt)+'</a>'+(d.getElementById('liturgia-diaria')?'<a class="cp-b" data-cid="'+(window.LD_HOJE&&!window.LD_PROX?window.LD_HOJE:'liturgia-diaria')+'">Liturgia diária'+(window.LD_HOJE&&!window.LD_PROX?' de hoje':'')+'</a>':'')+'<a class="cp-b" data-cid="liturgia-horas">Liturgia das Horas</a><a class="cp-b" data-cid="roteiro-missa">Na Santa Missa</a><a class="cp-b" data-ck="menu">Todas as orações</a></div><a class="cp-x" data-ck="entrar">Entrar no livro &#8250;</a></div>';
+ h+='<div class="cp-bt"><a class="cp-b cp-g" data-cid="'+nid+'">Rezar agora: '+esc(nt)+'</a>'+(d.getElementById('liturgia-diaria')?'<a class="cp-b" data-cid="'+(window.LD_HOJE&&!window.LD_PROX?window.LD_HOJE:'liturgia-diaria')+'">Liturgia diária'+(window.LD_HOJE&&!window.LD_PROX?' de hoje':'')+'</a>':'')+'<a class="cp-b" data-cid="oracoes-do-dia">Orações do dia</a><a class="cp-b" data-cid="liturgia-horas">Liturgia das Horas</a><a class="cp-b" data-cid="roteiro-missa">Na Santa Missa</a><a class="cp-b" data-ck="menu">Todas as orações</a></div><a class="cp-x" data-ck="entrar">Entrar no livro &#8250;</a></div>';
  c.innerHTML=h;c.classList.add('open')}
 /* dobra de página */
-function ghosts(dir){var D={};var W=R.clientWidth,H=R.clientHeight;CURL.W=W;CURL.H=H;
- var shade=el('div');shade.style.cssText='position:absolute;inset:0';var fw=el('div');fw.style.cssText='position:absolute;inset:0;filter:drop-shadow(0 0 10px rgba(0,0,0,.28))';var flap=el('div');flap.style.cssText='position:absolute;inset:0;background:var(--bg)';fw.appendChild(flap);
- ST.innerHTML='';
- if(dir>0){setPage(G1.firstChild,P.pg);D.front=G1;D.base=null}else{setPage(G2.firstChild,P.pg);D.base=G2;setPage(G1.firstChild,P.pg-1);D.front=G1;ST.appendChild(G2)}
- ST.append(shade,D.front,fw);D.shade=shade;D.flap=flap;CURL.D=D}
+function ghostsInit(){if(CURL.sh)return;var shade=el('div');shade.style.cssText='position:absolute;inset:0;opacity:0';var fw=el('div');fw.style.cssText='position:absolute;inset:0;opacity:0';var flap=el('div');flap.style.cssText='position:absolute;inset:0;background:var(--bg)';fw.appendChild(flap);
+ [G1,G2].forEach(function(g){g.style.opacity='0'});ST.innerHTML='';ST.append(G2,shade,G1,fw);CURL.sh=shade;CURL.fw=fw;CURL.fl=flap}
+function ghosts(dir){ghostsInit();var D={};var W=R.clientWidth,H=R.clientHeight;CURL.W=W;CURL.H=H;
+ if(dir>0){setPage(G1.firstChild,P.pg);D.front=G1;D.base=null;G2.style.opacity='0'}else{setPage(G2.firstChild,P.pg);D.base=G2;setPage(G1.firstChild,P.pg-1);D.front=G1;G2.style.opacity='1'}
+ G1.style.opacity='1';CURL.sh.style.opacity='1';CURL.fw.style.opacity='1';D.shade=CURL.sh;D.flap=CURL.fl;CURL.D=D}
 function poly(p){return 'polygon('+p.map(function(q){return q[0].toFixed(1)+'px '+q[1].toFixed(1)+'px'}).join(',')+')'}
 function clip(pl,M,n,pos){var o=[];function s(p){return (p[0]-M[0])*n[0]+(p[1]-M[1])*n[1]}for(var i=0;i<pl.length;i++){var a=pl[i],b=pl[(i+1)%pl.length],sa=s(a),sb=s(b),ia=pos?sa>=0:sa<=0,ib=pos?sb>=0:sb<=0;if(ia)o.push(a);if(ia!==ib){var t=sa/(sa-sb);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return o}
 function draw(T){var D=CURL.D,W=CURL.W,H=CURL.H,y0=CURL.y0,none='polygon(0 0,0 0,0 0)',C=[W,y0],tx=T[0],ty=T[1],dx=tx,dy=ty-y0,ds=Math.hypot(dx,dy);if(ds>W){tx=dx/ds*W;ty=y0+dy/ds*W}
@@ -2800,10 +2810,10 @@ function draw(T){var D=CURL.D,W=CURL.W,H=CURL.H,y0=CURL.y0,none='polygon(0 0,0 0
  D.flap.style.clipPath=flap.length>2?poly(flap):none;var f2=Math.max(30,len*.5),dk=(root.getAttribute('data-theme')||'dark')==='dark',l0=dk?'rgba(255,255,255,.10)':'rgba(255,255,255,.55)',l1=dk?'rgba(255,255,255,.04)':'rgba(255,255,255,.15)';
  D.flap.style.backgroundImage='linear-gradient('+ang+'deg, rgba(0,0,0,.18) '+(m-f2)+'px, rgba(0,0,0,.05) '+(m-f2*.6)+'px, '+l1+' '+(m-f2*.18)+'px, '+l0+' '+(m-5)+'px, rgba(0,0,0,.22) '+m+'px, rgba(0,0,0,0) '+(m+1)+'px)'}
 function path(t){var W=CURL.W,H=CURL.H,y0=CURL.y0,lift=(y0>=H?-1:y0<=0?1:0)*H*.18*Math.sin(Math.PI*t);return [W-2*W*t,y0+lift]}
-function anim(a,b,ms){return new Promise(function(res){var t0=performance.now();function e(u){return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2}function st(n){var u=Math.min(1,(n-t0)/ms);draw(path(a+(b-a)*e(u)));u<1?requestAnimationFrame(st):res()}requestAnimationFrame(st)})}
+function anim(a,b,ms){return new Promise(function(res){var t0=performance.now();draw(path(a));function e(u){return 1-Math.pow(1-u,3)}function st(n){var u=Math.min(1,(n-t0)/ms);draw(path(a+(b-a)*e(u)));u<1?requestAnimationFrame(st):res()}requestAnimationFrame(st)})}
 function corner(y){var H=CURL.H||R.clientHeight;return y>H*.62?H:y<H*.38?0:Math.max(0,Math.min(H,y))}
-function ms(){return Math.round(800*Math.min(1.5,Math.max(1,Math.sqrt(R.clientWidth/380))))}
-function done(){ST.innerHTML='';[G1,G2].forEach(function(g){g.style.clipPath=''});CURL.D=null}
+function ms(){return Math.round(420*Math.min(1.3,Math.max(1,Math.sqrt(R.clientWidth/380))))}
+function done(){[G1,G2].forEach(function(g){g.style.opacity='0';g.style.clipPath=''});if(CURL.sh){CURL.sh.style.opacity='0';CURL.sh.style.clipPath='';CURL.fw.style.opacity='0';CURL.fl.style.clipPath=''}CURL.D=null}
 function turn(dir,y){if(BUSY)return;var to=P.pg+dir;if(to<0||to>=P.N)return;BUSY=true;ghosts(dir);CURL.y0=corner(y==null?CURL.H*.85:y);go(to);
  (dir>0?anim(0,1,ms()):anim(1,0,ms())).then(function(){done();BUSY=false})}
 /* toques, arrasto e teclado */
@@ -2816,9 +2826,11 @@ function onUp(e){if(!g)return;var G=g;g=null;
  if(!G.dir){var w=R.clientWidth,h=R.clientHeight,x=e.clientX,y=e.clientY;if(R.classList.contains('menu')){R.classList.remove('menu');return}
   if(y<h*.14)R.classList.add('menu');else if(x<w*.3)turn(-1,y);else if(x>w*.7)turn(1,y);else R.classList.add('menu');return}
  var W=CURL.W,f=Math.min(1,Math.abs(G.dx)/W),fast=Math.abs(G.dx)/(Date.now()-G.t)>.5,ok=f>.22||fast;
- if(G.dir>0){ok?anim(f,1,ms()*(1-f)+120).then(fin):anim(f,0,ms()*f+120).then(back)}else{ok?anim(f,0,ms()*(1-f)+120).then(fin):anim(f,1,ms()*f+120).then(back)}
+ if(G.dir>0){ok?anim(f,1,ms()*(1-f)+60).then(fin):anim(f,0,ms()*f+60).then(back)}else{ok?anim(f,0,ms()*(1-f)+60).then(fin):anim(f,1,ms()*f+60).then(back)}
  function fin(){done();BUSY=false}function back(){done();go(P.pg-G.dir);BUSY=false}}
-function init(){build();
+function init(){build();ghostsInit();
+ (function(){var ck=el('div');ck.id='rclock';ck.setAttribute('aria-hidden','true');body.appendChild(ck);function tick(){var n=new Date();ck.textContent=('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2)}tick();setInterval(tick,10000);
+  function fsc(){root.classList.toggle('isfs',!!(d.fullscreenElement||d.webkitFullscreenElement));tick()}d.addEventListener('fullscreenchange',fsc);d.addEventListener('webkitfullscreenchange',fsc);d.addEventListener('visibilitychange',tick)})();
  R.addEventListener('pointerdown',onDown);R.addEventListener('pointermove',onMove);R.addEventListener('pointerup',onUp);R.addEventListener('pointercancel',function(){g=null});
  R.querySelector('#rtoc').addEventListener('click',function(e){var l=e.target.closest('[data-a="list"]');if(l){e.preventDefault();exitReading();return}var a=e.target.closest('a[data-p],.go[data-p],[data-x]');if(!a)return;e.preventDefault();e.stopPropagation();R.classList.remove('toc');if(a.dataset.p!=null)jump(+a.dataset.p)});
  F.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(h.charAt(0)==='#'){e.preventDefault();var t=F.querySelector('#r-'+h.slice(1));if(t)jump(pageOf(t))}});
